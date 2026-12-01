@@ -1,0 +1,157 @@
+:root {
+  --bg-alabaster: #f6f4ef;
+  --surface-paper: #ffffff;
+  --surface-tint: #efece4;
+  --ink-oxford: #141821;
+  --ink-muted: #525969;
+  --stone-border: #e4dfd5;
+  --accent-gold: #b45309;
+  --accent-teal: #0f766e;
+  --accent-indigo: #3730a3;
+  --accent-rose: #be123c;
+}
+
+body {
+  background-color: var(--bg-alabaster);
+  color: var(--ink-oxford);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Navbar & Editorial Surfaces */
+.cp-navbar {
+  background-color: var(--ink-oxford);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cp-nav-pill {
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0.45rem 0.95rem;
+  transition: all 0.2s ease;
+  color: rgba(255, 255, 255, 0.78);
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.cp-nav-pill:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.cp-nav-pill.active {
+  background-color: #f6f4ef;
+  color: var(--ink-oxford);
+  font-weight: 600;
+}
+
+.cp-hero {
+  background: linear-gradient(135deg, #141821 0%, #1e2534 65%, #273145 100%);
+  color: #f6f4ef;
+  border-bottom: 3px solid #d97706;
+}
+
+.cp-card {
+  background: var(--surface-paper);
+  border: 1px solid var(--stone-border);
+  border-radius: 14px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  overflow: hidden;
+}
+
+.cp-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px -12px rgba(20, 24, 33, 0.16);
+  border-color: #c9c1b2;
+}
+
+/* Category Badges */
+.badge-cat-Technical {
+  background-color: #e0e7ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+}
+.badge-cat-Workshop {
+  background-color: #ccfbf1;
+  color: #0f766e;
+  border: 1px solid #99f6e4;
+}
+.badge-cat-Cultural {
+  background-color: #ffe4e6;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+.badge-cat-Seminar {
+  background-color: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+/* Ticket Stub Perforation Divider */
+.ticket-divider {
+  position: relative;
+  border-top: 1.5px dashed var(--stone-border);
+  margin: 0.9rem 0;
+}
+
+.ticket-divider::before,
+.ticket-divider::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--bg-alabaster);
+  border: 1px solid var(--stone-border);
+}
+
+.ticket-divider::before {
+  left: -25px;
+}
+
+.ticket-divider::after {
+  right: -25px;
+}
+
+.cp-filter-pill {
+  border-radius: 999px;
+  border: 1px solid var(--stone-border);
+  background: var(--surface-paper);
+  color: var(--ink-oxford);
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.4rem 0.95rem;
+  transition: all 0.18s ease;
+}
+
+.cp-filter-pill:hover {
+  border-color: var(--ink-oxford);
+}
+
+.cp-filter-pill.active {
+  background: var(--ink-oxford);
+  color: #ffffff;
+  border-color: var(--ink-oxford);
+}
+
+.btn-oxford {
+  background-color: var(--ink-oxford);
+  color: #ffffff;
+  border: 1px solid var(--ink-oxford);
+  font-weight: 600;
+}
+
+.btn-oxford:hover {
+  background-color: #242b3a;
+  color: #ffffff;
+}

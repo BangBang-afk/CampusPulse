@@ -1,0 +1,24 @@
+{
+  "name": "campuspulse-portal",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "University event and club portal built with React + Vite for RV University (CS1309 Web Technology).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.1"
+  }
+}
