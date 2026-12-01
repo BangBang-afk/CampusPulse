@@ -1,81 +1,138 @@
-import React from 'react';
+import { useState } from 'react';
+import { Crest, LogoutIcon, PlusIcon } from './icons';
+import NotificationBell from './NotificationBell';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home' },
-  { id: 'events', label: 'Explore Events' },
-  { id: 'clubs', label: 'Clubs & Societies' },
-  { id: 'venues', label: 'Venues & Schedule' },
-  { id: 'registrations', label: 'My Registrations' },
-  { id: 'host', label: '+ Host Event' }
+  { id: 'events', label: 'Events' },
+  { id: 'clubs', label: 'Clubs' },
+  { id: 'venues', label: 'Venues' },
+  { id: 'registrations', label: 'Passbook' },
+  { id: 'about', label: 'About' }
 ];
 
-export default function Navbar({ activePage, onNavigate, registeredCount }) {
+export default function Navbar({
+  activePage,
+  onNavigate,
+  registeredCount,
+  user,
+  onLogout,
+  notifications,
+  unreadCount,
+  onMarkAllRead,
+  onMarkRead
+}) {
+  const [open, setOpen] = useState(false);
+
+  const go = (pageId) => {
+    onNavigate(pageId);
+    setOpen(false);
+  };
+
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark cp-navbar sticky-top py-2">
-      <div className="container">
-        <button
-          type="button"
-          className="navbar-brand btn btn-link text-decoration-none d-flex align-items-center gap-2 p-0"
-          onClick={() => onNavigate('home')}
-        >
-          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <rect width="36" height="36" rx="9" fill="#D97706" />
-            <path
-              d="M9 19H14L17 11L20 25L23 17H27"
-              stroke="#141821"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <div className="text-start">
-            <span className="font-serif fw-bold fs-4 text-white d-block lh-1">CampusPulse</span>
-            <span className="font-mono text-warning" style={{ fontSize: '0.66rem', letterSpacing: '0.08em' }}>
-              RV UNIVERSITY PORTAL
+    <header className="cp-navbar sticky-top py-2">
+      <nav className="container" aria-label="Primary">
+        <div className="cp-nav-row">
+          <button type="button" className="cp-brand" onClick={() => go('home')}>
+            <Crest size={38} />
+            <span>
+              <span className="cp-brand-name">CampusPulse</span>
+              <span className="cp-brand-sub">University Portal</span>
             </span>
+          </button>
+
+          <div className="cp-nav-actions">
+            <NotificationBell
+              notifications={notifications}
+              unreadCount={unreadCount}
+              onMarkAllRead={onMarkAllRead}
+              onMarkRead={onMarkRead}
+            />
+
+            {user ? (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-ghost-light d-flex align-items-center gap-2"
+                  onClick={() => go('dashboard')}
+                  title="Open your student dashboard"
+                >
+                  <span
+                    className="avatar"
+                    style={{ width: 24, height: 24, fontSize: '0.72rem' }}
+                    aria-hidden="true"
+                  >
+                    {user.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <span className="d-none d-md-inline">{user.name.split(' ')[0]}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-ghost-light"
+                  onClick={onLogout}
+                  aria-label="Sign out"
+                  title="Sign out"
+                >
+                  <LogoutIcon width={15} height={15} />
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-sm btn-soft"
+                onClick={() => go('login')}
+                aria-label="Student sign in"
+              >
+                Sign In
+              </button>
+            )}
+
+            <button
+              className="cp-nav-toggler"
+              type="button"
+              onClick={() => setOpen((value) => !value)}
+              aria-expanded={open}
+              aria-controls="cpNavLinks"
+              aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+            >
+              <span className="cp-nav-toggler-bar" />
+              <span className="cp-nav-toggler-bar" />
+              <span className="cp-nav-toggler-bar" />
+            </button>
           </div>
-        </button>
 
-        <button
-          className="navbar-toggler border-secondary"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#campusPulseNav"
-          aria-controls="campusPulseNav"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
-        >
-          <span className="navbar-toggler-icon" />
-        </button>
-
-        <div className="collapse navbar-collapse" id="campusPulseNav">
-          <ul className="navbar-nav ms-auto align-items-lg-center gap-1 mt-3 mt-lg-0">
+          <ul className={`cp-nav-links list-unstyled mb-0 ${open ? 'open' : ''}`} id="cpNavLinks">
             {NAV_ITEMS.map((item) => {
               const isActive = activePage === item.id;
               return (
-                <li className="nav-item" key={item.id}>
+                <li key={item.id}>
                   <button
                     type="button"
-                    onClick={() => onNavigate(item.id)}
-                    className={`cp-nav-pill d-flex align-items-center gap-2 ${isActive ? 'active' : ''}`}
+                    onClick={() => go(item.id)}
+                    className={`cp-nav-pill ${isActive ? 'active' : ''}`}
+                    aria-current={isActive ? 'page' : undefined}
                   >
-                    <span>{item.label}</span>
-                    {item.id === 'registrations' && (
-                      <span
-                        className={`badge rounded-pill font-mono ${
-                          isActive ? 'bg-dark text-white' : 'bg-warning text-dark'
-                        }`}
-                      >
-                        {registeredCount}
-                      </span>
+                    {item.label}
+                    {item.id === 'registrations' && registeredCount > 0 && (
+                      <span className="cp-nav-count ms-2">{registeredCount}</span>
                     )}
                   </button>
                 </li>
               );
             })}
+            <li>
+              <button
+                type="button"
+                onClick={() => go('host')}
+                className="btn btn-sm btn-accent d-inline-flex align-items-center gap-1"
+              >
+                <PlusIcon width={14} height={14} />
+                Host Event
+              </button>
+            </li>
           </ul>
         </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 }

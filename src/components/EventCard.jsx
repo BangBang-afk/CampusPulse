@@ -1,35 +1,40 @@
-import React from 'react';
+import { formatEventDate, seatsLeftLabel, filledPercent } from '../lib/format';
+import { BuildingIcon, InfoIcon, PinIcon } from './icons';
+
+const BAR_TONE = {
+  Technical: 'bg-dark',
+  Workshop: 'bg-warning',
+  Cultural: 'bg-danger',
+  Seminar: 'bg-success'
+};
 
 export default function EventCard({
   event,
-  isRegistered,
+  isRegistered = false,
   onToggleRegister,
-  onDelete,
   onSelectEvent,
   isPreview = false
 }) {
-  const totalSeats = Math.max(1, Number(event.totalSeats) || 1);
-  const seatsLeft = Math.max(0, Number(event.seatsLeft ?? totalSeats));
-  const filledCount = Math.max(0, totalSeats - seatsLeft);
-  const fillPercent = Math.min(100, Math.round((filledCount / totalSeats) * 100));
-  const isSoldOut = seatsLeft === 0 && !isRegistered;
+  const percent = filledPercent(event);
+  const left = Math.max(0, Number(event.seatsLeft ?? event.totalSeats) || 0);
+  const soldOut = left === 0 && !isRegistered;
+  const tone = BAR_TONE[event.category] || 'bg-dark';
 
   return (
-    <div className="cp-card h-100 d-flex flex-column p-4">
+    <article className="cp-card h-100 d-flex flex-column p-4">
       <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
-        <span className={`badge rounded-pill px-3 py-1 fw-semibold badge-cat-${event.category || 'Technical'}`}>
+        <span className={`chip chip-${event.category || 'Technical'}`}>
+          <span className="chip-dot" aria-hidden="true" />
           {event.category || 'Technical'}
         </span>
-        <span className="font-mono small text-muted">
-          {event.date || '2026-12-30'} {event.time ? `• ${event.time}` : ''}
-        </span>
+        <span className="date-chip">{formatEventDate(event.date)}</span>
       </div>
 
-      <h5 className="font-serif fw-bold mb-2">
+      <h3 className="font-serif fw-bold fs-5 mb-2">
         {onSelectEvent && !isPreview ? (
           <button
             type="button"
-            className="btn btn-link p-0 text-start text-decoration-none text-dark font-serif fw-bold fs-5"
+            className="ticket-title-button font-serif fw-bold fs-5"
             onClick={() => onSelectEvent(event)}
           >
             {event.title || 'Untitled Campus Event'}
@@ -37,38 +42,49 @@ export default function EventCard({
         ) : (
           event.title || 'Untitled Campus Event'
         )}
-      </h5>
+      </h3>
 
-      <p className="text-muted small mb-3 flex-grow-1">
+      <p
+        className="text-muted-ink small mb-3 flex-grow-1"
+        style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+      >
         {event.description || 'Event summary will appear here as you type in the hosting studio.'}
       </p>
 
-      <div className="small text-secondary d-flex flex-column gap-1">
-        <div>
-          <strong className="text-dark">Venue:</strong> {event.venue || 'Main Auditorium'}
+      <div className="small text-muted-ink d-flex flex-column gap-1 mb-1">
+        <div className="d-flex align-items-center gap-2">
+          <BuildingIcon width={14} height={14} />
+          <span>
+            <span className="text-muted-ink">Hosted by: </span>
+            <span className="text-dark fw-medium">{event.organizer || 'Student Club'}</span>
+          </span>
         </div>
-        <div>
-          <strong className="text-dark">Organizer:</strong> {event.organizer || 'Student Club'}
+        <div className="d-flex align-items-center gap-2">
+          <PinIcon width={14} height={14} />
+          <span className="text-dark fw-medium">{event.venue || 'Main Auditorium'}</span>
         </div>
       </div>
 
       <div className="ticket-divider" />
 
       <div className="mb-3">
-        <div className="d-flex justify-content-between font-mono small mb-1">
-          <span className={seatsLeft <= 10 ? 'text-danger fw-semibold' : 'text-muted'}>
-            {seatsLeft} of {totalSeats} seats available
+        <div className="d-flex justify-content-between align-items-baseline font-mono mb-1" style={{ fontSize: '0.7rem' }}>
+          <span className="text-uppercase text-muted-ink" style={{ letterSpacing: '0.1em' }}>
+            Admission Capacity
           </span>
-          <span className="text-muted">{fillPercent}% full</span>
+          <span className={left <= 10 ? 'text-danger fw-bold' : 'fw-semibold'}>
+            {seatsLeftLabel(event)}
+          </span>
         </div>
-        <div className="progress" style={{ height: '6px', backgroundColor: '#efece4' }}>
+        <div className="progress" style={{ height: 6 }}>
           <div
-            className={`progress-bar ${seatsLeft <= 10 ? 'bg-danger' : 'bg-dark'}`}
+            className={`progress-bar ${tone}`}
             role="progressbar"
-            style={{ width: `${fillPercent}%` }}
-            aria-valuenow={fillPercent}
+            style={{ width: `${percent}%` }}
+            aria-valuenow={percent}
             aria-valuemin="0"
             aria-valuemax="100"
+            aria-label={`${percent}% of seats filled`}
           />
         </div>
       </div>
@@ -76,37 +92,27 @@ export default function EventCard({
       <div className="d-flex gap-2 mt-auto">
         <button
           type="button"
-          disabled={isPreview || isSoldOut}
+          disabled={isPreview || soldOut}
           onClick={() => onToggleRegister && onToggleRegister(event.id)}
           className={`btn btn-sm flex-grow-1 ${
             isRegistered ? 'btn-outline-danger fw-semibold' : 'btn-oxford'
           }`}
         >
-          {isRegistered ? 'Cancel RSVP' : isSoldOut ? 'Housefull' : 'Register Now'}
+          {isRegistered ? 'Cancel RSVP' : soldOut ? 'Housefull' : 'Register Now'}
         </button>
 
         {onSelectEvent && !isPreview && (
           <button
             type="button"
             onClick={() => onSelectEvent(event)}
-            className="btn btn-sm btn-outline-secondary"
-            title="Inspect event details"
+            className="btn btn-sm btn-soft"
+            title="View session brief"
+            aria-label={`View session brief for ${event.title}`}
           >
-            Details
-          </button>
-        )}
-
-        {onDelete && !isPreview && (
-          <button
-            type="button"
-            onClick={() => onDelete(event.id)}
-            className="btn btn-sm btn-outline-secondary"
-            title="Remove event"
-          >
-            Delete
+            <InfoIcon width={15} height={15} />
           </button>
         )}
       </div>
-    </div>
+    </article>
   );
 }
